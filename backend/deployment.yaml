@@ -1,0 +1,48 @@
+### Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-backend-deployment
+  namespace: flask
+  labels:
+    app: flask-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flask-backend
+  template:
+    metadata:
+      name: flask-backend
+      labels:
+        app: flask-backend
+    spec:
+      containers:
+        - name: flask-backend
+          image: cr.yandex/crpkkspulor5qjb6u4pg/flask-backend:latest
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "500m"
+            limits:
+              memory: "500Mi"
+              cpu: "1"
+          ports:
+            - containerPort: 5000
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10 # wait 10 seconds before the first probe
+            periodSeconds: 5        # check every 5 seconds
+            failureThreshold: 3     # consider failed after 3 consecutive failures
+            timeoutSeconds: 1 
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+            successThreshold: 1
