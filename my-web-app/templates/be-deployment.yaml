@@ -1,0 +1,38 @@
+### Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "{{ .Values.backend.app }}-deployment"
+  labels:
+    app: {{ .Values.backend.app }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.backend.app }}
+  template:
+    metadata:
+      name: {{ .Values.backend.app }}
+      labels:
+        app: {{ .Values.backend.app }}
+    spec:
+      containers:
+        - name: {{ .Values.backend.app }}
+          image: {{ .Values.backend.image.repository }}
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "500m"
+            limits:
+              memory: "500Mi"
+              cpu: "1"
+          ports:
+            - containerPort: {{ .Values.backend.service.port }}
+          {{- with .Values.backend.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.backend.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

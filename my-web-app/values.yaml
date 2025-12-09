@@ -1,0 +1,57 @@
+type: ClusterIP
+
+frontend:
+  replicaCount: 3
+  app: nginx
+  image:
+    repository: nginx
+    tag: "latest"
+  service:
+    port: 80
+  container:
+    port: 80
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    failureThreshold: 3
+    timeoutSeconds: 3
+    successThreshold: 1
+
+backend:
+  replicaCount: 2
+  app: flask-backend
+  image:
+    repository: cr.yandex/crpkkspulor5qjb6u4pg/flask-backend:latest
+  service:
+    port: 80
+  container:
+    port: 5000
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    initialDelaySeconds: 10
+    periodSeconds: 1
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 5000
+    initialDelaySeconds: 10
+    periodSeconds: 10
+
+ingress:
+  name: "main-ingress"
+  enabled: true
+  className: "my-nginx"
+  host: "myapp.local"
